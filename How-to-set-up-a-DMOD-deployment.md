@@ -40,11 +40,11 @@ Now we clone the DMOD repo to a local directory:
 
 ```bash
 # Replace <repo_url> with that of either a fork or the main upstream repo (https://github.com/NOAA-OWP/DMOD.git).
-# Likewise, replace <local_dir> with the local destination directory, which does not need to already exist.
-git clone <repo_url> <local_dir>
+# Likewise, replace <repo_local_dir> with the local destination directory, which does not need to already exist.
+git clone <repo_url> <repo_local_dir>
 
 # Then enter the repo dir (remaining examples assume running from this directory, unless otherwise noted)
-cd <local_dir>
+cd <repo_local_dir>
 ```
 
 ### Installing Project Requirement Python Packages
@@ -62,9 +62,43 @@ For the internal Python package dependencies (i.e., "project requirements"), a h
 ./scripts/update_package.sh -D
 ```
 
-# TODO: Configure a Local Environment
+# Configure a Local Environment
 
-# TODO: Create Self-Signed SSL Certs (may need to come first)
+[Create a local environment config file](../blob/master/INSTALL.md#local-environment-config) named `.env` and put within it your desired configuration.  The [example environment config](../blob/master/example.env), which you can copy to use as a template, contains helpful information on what things are and what is needed, along with reasonable defaults when possible.
+
+```bash
+# An optional step to start from the template; otherwise just create the file
+cp example.env .env
+
+# Feel free to use your own editor
+vim .env
+```
+
+Note that if any required items are left unconfigured, DMOD utilities should exit with error when they encounter a missing part of the config.  Generally, they also provide an error message point you in the direction of the missing item.
+
+# Create Self-Signed SSL Certs
+
+As discussed here, create the necessary self-signed certificates for a deployment.  You can do this differently, but when done as below, it minimizes the necessary explicit configuration adjustments required in the `.env` file.
+
+```bash
+# Set or confirm value of 'DMOD_SSL_DIR' within .env config as '<repo_local_dir>/ssl' (using the full path)
+vim .env
+
+### Note: replace "yourEmail@email.com" with some valid, applicable email address for the deployment
+
+# Create directories and certs for main services first (some of these set up intended for future use)
+for srv in data partitioner request scheduler evaluation subset; do
+    mkdir -p ssl/${srv}service && ./scripts/gen_cert.sh -d ssl/${srv}service -host ${srv}-service -email "yourEmail@email.com"
+    
+
+# Then do local testing certs
+mkdir ssl/local && ./scripts/gen_cert.sh -d ssl/local -host localhost -email "yourEmail@email.com"
+
+# Then do special certs for minio stack
+<TODO: fill in later>
+```
+
+# TODO: fill in section on creating certs for minio stack
 
 # TODO: Deploy Registry Stack
 
