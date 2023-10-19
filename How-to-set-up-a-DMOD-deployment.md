@@ -3,15 +3,16 @@
 Install dependencies, starting with [Usage Dependencies](../blob/master/doc/DEPENDENCIES.md#usage-dependencies).  That process isn't universal.  For Linux environments, most of them can be installed using the OS package manager (e.g., `zypper` in openSUSE):
 
 ```bash
-# It may also be necessary to preface with 'sudo'
-# Bash is assumed installed here; also, go ahead (heh) and get the Go and Make dependencies that the deployx plugin needs below
-zypper install docker docker-compose openssl go make
-
-# Note that git is not treated as a dependency of the project, but is assumed to be installed; if it isn't, install it here as well
-# zypper install git-core
+# Also, go ahead (heh) and get the Go and Make dependencies that the deployx plugin needs below
+sudo zypper install bash docker docker-compose git-core openssl go make
 ```
+> [!NOTE]
+> Package names may vary slightly across different OS/distributions.
 
-After Docker is installed, you'll need to install a custom Docker plugin: [deployx](https://github.com/aaraney/deployx).  That repo provides its own instructions, but it will likely look something like this (note that it is recommended this step be performed in a separate terminal!):
+> [!IMPORTANT]
+> Depending on your system, you may need add your user (and/or others) to the `docker` user group.                                                                  
+
+After Docker is installed, you can install a required, custom Docker plugin: [deployx](https://github.com/aaraney/deployx).  That repo provides its own instructions, but it will likely look something like this:
 
 ```bash
 # Move to an appropriate development directory in which to clone the plugin repo
@@ -27,13 +28,11 @@ make build && make install
 Then install the OS-level [Development Dependencies](../blob/master/doc/DEPENDENCIES.md#development-dependencies) (technically only strictly required if doing development).  As with **Usage Dependencies**, this isn't universally described, but the OS-level dependencies can usually be handled on a Linux machine with a command *similar* to:
 
 ```bash
-zypper install python311 python311-devel python311-pip gcc-c++
+sudo zypper install python311 python311-devel python311-pip gcc-c++
 ```
 
-If you are not using a Python virtual environment, you could [proceed with installing Python dependencies](#installing-project-requirement-python-packages) now in the global environment.  We don't suggest this, though, so we'll wait for that step until after the repo directory is cloned and we have or `venv/` directory.
-
-### Caveat: Using the Right Python or Pip Command
-It is possible for multiple versions of Python and/or multiple versions of Pip to be installed.  It is also possible for the desired executable to be name 'python3', 'python311', etc., instead of just 'python' (likewise for 'pip'; e.g., 'pip3').  The rest of this walkthrough assumes 'python' and 'pip' are appropriate commands for the desired versions.  If they are not, it is highly recommended you fix this; e.g., set up aliases in your `.bashrc` or `.bash_profile`.  
+> [!NOTE]
+> If you are not using a Python virtual environment, you could [proceed with installing Python dependencies](#installing-project-requirement-python-packages) now in the global environment.  We don't suggest this, though, so we'll wait for that step until after the repo directory is cloned and we have our `venv/` directory.
 
 # Get the DMOD Source Code
 Now we clone the DMOD repo to a local directory:
@@ -48,23 +47,22 @@ cd <repo_local_dir>
 ```
 
 ### Installing Project Requirement Python Packages
-While not strictly required, it is highly suggested you [create a virtual environment for Python](../blob/master/INSTALL.md#using-a-virtual-environment) after the Python development dependency is installed.  The rest of this walkthrough assumes this was done.
+While not strictly required, it is highly suggested you [create a virtual environment for Python](../blob/master/INSTALL.md#using-a-virtual-environment) after the Python development dependency is installed.  The rest of this walkthrough assumes this was done.  Once that is done, a helper script is available to update or install the Python packages as needed within the virtual environment.
+
+> [!IMPORTANT]
+> If necessary, replace the `python` command below with either `python3`, `python311`, etc., depending on the version you need and how things are installed on your system.
 
 ```bash
 # A reminder: this is assumed to be run from within DMOD repo directory
 python -m venv venv
-```
 
-For the internal Python package dependencies (i.e., "project requirements"), a helper script can assist if you set up a virtual environment.  Otherwise, *pip* should be used directly and passed the `./requirements.txt` file.
-
-```bash
 # Make sure to use '-D' to install just project requirements
 ./scripts/update_package.sh -D
 ```
 
-# Configure a Local Environment
+# Configure the Deployment Environment
 
-[Create a local environment config file](../blob/master/INSTALL.md#local-environment-config) named `.env` and put within it your desired configuration.  The [example environment config](../blob/master/example.env), which you can copy to use as a template, contains helpful information on what things are and what is needed, along with reasonable defaults when possible.
+[Create a DMOD environment config file](../blob/master/INSTALL.md#local-environment-config) named `.env` and put within it your desired configuration.  The [example environment config](../blob/master/example.env), which you can copy to use as a template, contains helpful information on what things are and what is needed, along with reasonable defaults when possible.
 
 ```bash
 # An optional step to start from the template; otherwise just create the file
@@ -78,7 +76,7 @@ Note that if any required items are left unconfigured, DMOD utilities should exi
 
 # Create Self-Signed SSL Certs
 
-As discussed here, create the necessary self-signed certificates for a deployment.  You can do this differently, but when done as below, it minimizes the necessary explicit configuration adjustments required in the `.env` file.
+Next, [create the necessary self-signed certificates](../blob/master/INSTALL.md#local-ssl-certs) for a deployment.  You can do this differently, but when done as below, it minimizes the necessary explicit configuration adjustments required in the `.env` file.
 
 ```bash
 # Set or confirm value of 'DMOD_SSL_DIR' within .env config as '<repo_local_dir>/ssl' (using the full path)
