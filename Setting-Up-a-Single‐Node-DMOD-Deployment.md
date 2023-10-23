@@ -34,7 +34,9 @@ sudo zypper install python311 python311-devel python311-pip gcc-c++
 > [!NOTE]
 > If you are not using a Python virtual environment, you could [proceed with installing Python dependencies](#installing-project-requirement-python-packages) now in the global environment.  We don't suggest this, though, so we'll wait for that step until after the repo directory is cloned and we have our `venv/` directory.
 
-# Get the DMOD Source Code
+# Setting Up the Deployment Directory
+
+## Get the DMOD Source Code
 Now we clone the DMOD repo to a local directory:
 
 ```bash
@@ -46,7 +48,7 @@ git clone <repo_url> <repo_local_dir>
 cd <repo_local_dir>
 ```
 
-### Installing Project Requirement Python Packages
+## Installing Project Requirement Python Packages
 While not strictly required, it is highly suggested you [create a virtual environment for Python](../blob/master/INSTALL.md#using-a-virtual-environment) after the Python development dependency is installed.  The rest of this walkthrough assumes this was done.  Once that is done, a helper script is available to update or install the Python packages as needed within the virtual environment.
 
 > [!IMPORTANT]
@@ -60,47 +62,41 @@ python -m venv venv
 ./scripts/update_package.sh -D
 ```
 
-# Configure the Deployment Environment
+## Create the Deployment Environment Config
 
-[Create a DMOD environment config file](../blob/master/INSTALL.md#local-environment-config) named `.env` and put within it your desired configuration.  The [example environment config](../blob/master/example.env), which you can copy to use as a template, contains helpful information on what things are and what is needed, along with reasonable defaults when possible.
+As described [in this section](../blob/master/INSTALL.md#local-environment-config), we need to create a DMOD environment config.  For most deployments, you should just be able to copy the [example environment config](../blob/master/example.env) to get started.  You can modify settings at any time to suit needs once comfortable with doing so.
 
 ```bash
-# An optional step to start from the template; otherwise just create the file
 cp example.env .env
-
-# Feel free to use your own editor
-vim .env
 ```
 
-Note that if any required items are left unconfigured, DMOD utilities should exit with error when they encounter a missing part of the config.  Generally, they also provide an error message point you in the direction of the missing item.
+> [!NOTE]
+> It is recommended you use the file name `.env`, as this is the default.  More advanced usage of different file names and multiple files is support by most DMOD tools and scripts.
 
-# Create Self-Signed SSL Certs
+> [!IMPORTANT]
+> There is no default config guaranteed to work in all situations.  Network subnet conflicts is a particularly common reason why our selected defaults may not all be suitable for your situation.  In such cases, manual editing of your `.env` file will be necessary.  See the details of the config item descriptions (in the `example.env`, if not also copied to the `.env`) to get context for the different config items.
 
-Next, [create the necessary self-signed certificates](../blob/master/INSTALL.md#local-ssl-certs) for a deployment.  You can do this differently, but when done as below, it minimizes the necessary explicit configuration adjustments required in the `.env` file.
+## DMOD Service SSL Certs
+
+Next, [perform the necessary setup for SSL certificates](../blob/master/INSTALL.md#local-ssl-certs) for a deployment.  As discussed in that document, there is a script that can essentially do the bulk of this for you:
 
 ```bash
-# Set or confirm value of 'DMOD_SSL_DIR' within .env config as '<repo_local_dir>/ssl' (using the full path)
-vim .env
-
-### Note: replace "yourEmail@email.com" with some valid, applicable email address for the deployment
-
-# Create directories and certs for main services first (some of these set up intended for future use)
-for srv in data partitioner request scheduler evaluation subset; do
-    mkdir -p ssl/${srv}service && ./scripts/gen_cert.sh -d ssl/${srv}service -host ${srv}-service -email "yourEmail@email.com"
-    
-
-# Then do local testing certs
-mkdir ssl/local && ./scripts/gen_cert.sh -d ssl/local -host localhost -email "yourEmail@email.com"
-
-# Then do special certs for minio stack
-<TODO: fill in later>
+# Will create things under a 'ssl/' dir in working directory; you could add '-d <dir_name>' to specify elsewhere
+./scripts/gen_certs -init -email "yourEmail@email.com"
 ```
+
+> [!IMPORTANT]
+> Make sure `DMOD_SSL_DIR` in the deployment config is set to the full path of the top-level SSL directory.
 
 # TODO: fill in section on creating certs for minio stack
 
 # TODO: Deploy Registry Stack
 
 # TODO: Deploy Object Store Stack
+
+# TODO: create minio/object store certs
+
+# TODO: Run minio_init.sh (or analogous manual setup commands)
 
 # TODO: Build Docker Images
 
