@@ -12,7 +12,16 @@ sudo zypper install bash docker docker-compose git-core openssl go make
 > [!IMPORTANT]
 > Depending on your system, you may need add your user (and/or others) to the `docker` user group.                                                                  
 
-After Docker is installed, you can install a required, custom Docker plugin: [deployx](https://github.com/aaraney/deployx).  That repo provides its own instructions, but it will likely look something like this:
+Once Docker is installed, initialize a Docker Swarm:
+
+```bash
+docker swarm init
+```
+
+> [!NOTE]
+> Systems with multiple network addresses will need to specify the address on which to advertise by appending `--advertise-addr <net_addr>` to the command above.
+
+Also, after Docker is installed, install a required custom Docker plugin: [deployx](https://github.com/aaraney/deployx).  That repo provides its own instructions, but it will likely look something like this:
 
 ```bash
 # Move to an appropriate development directory in which to clone the plugin repo
@@ -64,10 +73,10 @@ python -m venv venv
 
 ## Create the Deployment Environment Config
 
-As described [in this section](../blob/master/INSTALL.md#local-environment-config), we need to create a DMOD environment config.  For most deployments, you should just be able to copy the [example environment config](../blob/master/example.env) to get started.  You can modify settings at any time to suit needs once comfortable with doing so.
+As described [in this section](../blob/master/INSTALL.md#local-environment-config), we need to create a DMOD environment config.  There is a helper script that can assist in setting this up based on the provided example.  From the repo root directory, run:
 
 ```bash
-cp example.env .env
+./scripts/create_env_config.sh
 ```
 
 > [!NOTE]
@@ -90,7 +99,27 @@ Next, [perform the necessary setup for SSL certificates](../blob/master/INSTALL.
 
 # TODO: fill in section on creating certs for minio stack
 
+## Create Docker Swarm Networks
+
+The following helper script will create the necessary Docker networks, based on the environment configuration:
+
+```bash
+./scripts/control_stack.sh main networks
+```
+
+> [!IMPORTANT]
+> If this does not work, generally that means there is an IP address conflict with the configured Docker networks and existing networks on the system.  Make sure to remove any Docker networks that were partially created, then review and adjust your environment config.
+
+
 # TODO: Deploy Registry Stack
+
+Make sure the necessary image is pulled locally, then start the local development registry stack.
+
+```bash
+
+
+./scripts/control_stack.sh -dc docker/dev_registry_stack/docker-registry.yml dev_registry_stack start
+```
 
 # TODO: Deploy Object Store Stack
 
@@ -98,7 +127,24 @@ Next, [perform the necessary setup for SSL certificates](../blob/master/INSTALL.
 
 # TODO: Run minio_init.sh (or analogous manual setup commands)
 
-# TODO: Build Docker Images
+# Build Docker Images
+
+Now to building the images.  First, one for Python dependencies:
+
+```bash
+./scripts/control_stack.sh py-sources build
+```
+
+Next, images for our `main` Docker stack, which includes job worker images.
+
+> [!IMPORTANT]
+> Due to recent changes with Docker, several DMOD images need to be built in isolation and in a particular order.  This is reflected below and will be remedied in a future release of DMOD.
+
+```bash
+./scripts/control_stack.sh --build-args "base" main build
+./scripts/control_stack.sh --build-args "deps" main build
+./scripts/control_stack.sh main build
+```
 
 # TODO: Deploy main stack
 
