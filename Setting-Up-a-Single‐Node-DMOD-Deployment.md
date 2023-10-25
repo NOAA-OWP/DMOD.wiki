@@ -91,7 +91,7 @@ Next, [perform the necessary setup for SSL certificates](../blob/master/INSTALL.
 
 ```bash
 # Will create things under a 'ssl/' dir in working directory; you could add '-d <dir_name>' to specify elsewhere
-./scripts/gen_certs -init -email "yourEmail@email.com"
+./scripts/gen_cert.sh -init -email "yourEmail@email.com"
 ```
 
 > [!IMPORTANT]
