@@ -1,3 +1,7 @@
+# Note on Draft Status
+
+This document should be considered a draft and is still a work in progress.  Further, it relies on changes and new features that are actively in development, and thus not yet generally available in the public DMOD repository.  Completion is expected late October or early November 2023.
+
 # Install Dependencies
 
 Install dependencies, starting with [Usage Dependencies](../blob/master/doc/DEPENDENCIES.md#usage-dependencies).  That process isn't universal.  For Linux environments, most of them can be installed using the OS package manager (e.g., `zypper` in openSUSE):
@@ -99,6 +103,8 @@ Next, [perform the necessary setup for SSL certificates](../blob/master/INSTALL.
 
 # TODO: fill in section on creating certs for minio stack
 
+# Preparing and Starting Services
+
 ## Create Docker Swarm Networks
 
 The following helper script will create the necessary Docker networks, based on the environment configuration:
@@ -111,25 +117,27 @@ The following helper script will create the necessary Docker networks, based on 
 > If this does not work, generally that means there is an IP address conflict with the configured Docker networks and existing networks on the system.  Make sure to remove any Docker networks that were partially created, then review and adjust your environment config.
 
 
-# TODO: Deploy Registry Stack
+## Start Registry Stack
 
-Make sure the necessary image is pulled locally, then start the local development registry stack.
+Next, start the local development registry stack.  Configuration for this stack and the contained registry service is included within the DMOD sources.
 
 ```bash
-
 
 ./scripts/control_stack.sh -dc docker/dev_registry_stack/docker-registry.yml dev_registry_stack start
 ```
 
-# TODO: Deploy Object Store Stack
+> [!NOTE]
+> Strictly speaking, running _this_ registry is optional.  However, details for _some_ registry must be defined in the earlier discussed environment configuration, as this is needed for building images.  By default, that will be set to correspond to the included development registry.
 
-# TODO: create minio/object store certs
+## Deploy Object Store Stack
 
-# TODO: Run minio_init.sh (or analogous manual setup commands)
+### TODO: create minio/object store certs
 
-# Build Docker Images
+### TODO: Run minio_init.sh (or analogous manual setup commands)
 
-Now to building the images.  First, one for Python dependencies:
+## Build Docker Images
+
+Now to building our custom DMOD Docker images.  First, one for Python dependencies:
 
 ```bash
 ./scripts/control_stack.sh py-sources build
