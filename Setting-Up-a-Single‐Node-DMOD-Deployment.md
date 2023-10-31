@@ -1,7 +1,3 @@
-# Note on Draft Status
-
-This document should be considered a draft and is still a work in progress.  Further, it relies on changes and new features that are actively in development, and thus not yet generally available in the public DMOD repository.  Completion is expected late October or early November 2023.
-
 # Install Dependencies
 
 Install dependencies, starting with [Usage Dependencies](../blob/master/doc/DEPENDENCIES.md#usage-dependencies).  That process isn't universal.  For Linux environments, most of them can be installed using the OS package manager (e.g., `zypper` in openSUSE):
