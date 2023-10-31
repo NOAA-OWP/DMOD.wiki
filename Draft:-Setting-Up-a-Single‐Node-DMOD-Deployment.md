@@ -8,7 +8,7 @@ Install dependencies, starting with [Usage Dependencies](../blob/master/doc/DEPE
 
 ```bash
 # Also, go ahead (heh) and get the Go and Make dependencies that the deployx plugin needs below
-sudo zypper install bash docker docker-compose git-core openssl go make
+sudo zypper install bash docker docker-compose git-core openssl go make minio-client
 ```
 > [!NOTE]
 > Package names may vary slightly across different OS/distributions.
@@ -101,7 +101,15 @@ Next, [perform the necessary setup for SSL certificates](../blob/master/INSTALL.
 > [!IMPORTANT]
 > Make sure `DMOD_SSL_DIR` in the deployment config is set to the full path of the top-level SSL directory.
 
-# TODO: fill in section on creating certs for minio stack
+## Create Scheduler Resources Config File
+
+Create a resources configuration YAML file, specifying the amount of CPUs and memory DMOD can utilize.  This can be done using the referenced helper script below, which will detect the appropriate file path from your environment configuration file.  It is also always possible to create or edit the file manually.
+
+```bash
+# Note these are example values to give you 8 CPUs and 24GB (roughly) of memory
+
+./scripts/create_resources_config.sh --cpus 8 --memory 24000000000
+```
 
 # Preparing and Starting Services
 
@@ -115,7 +123,6 @@ The following helper script will create the necessary Docker networks, based on 
 
 > [!IMPORTANT]
 > If this does not work, generally that means there is an IP address conflict with the configured Docker networks and existing networks on the system.  Make sure to remove any Docker networks that were partially created, then review and adjust your environment config.
-
 
 ## Start Registry Stack
 
@@ -131,11 +138,32 @@ Next, start the local development registry stack.  Configuration for this stack 
 
 ## Deploy Object Store Stack
 
-### TODO: create minio/object store certs
+### Apply Necessary Swarm Labels
+DMOD supports controlling the physical node on which certain DMOD services are run via Swarm labels.  We need to add some labels to our node to allow the object store stack services to run on it.
 
-### TODO: Run minio_init.sh (or analogous manual setup commands)
+```bash
+# You could replace the '$(docker node ls -q)' with the swarm node's id or name, visible using 'docker node ls'
+docker node update --label-add "minio1=true" --label-add "object_store_proxy=true" $(docker node ls -q)
+```
 
-## Build Docker Images
+### Start the Object Store Stack
+Start the included, supplemental stack for our object store backing storage, which utilizes MinIO.
+
+```bash
+./scripts/control_stack.sh object_store start
+```
+
+### Run minio_init.sh 
+We need to create some constructs within Minio for DMOD's use.  There is a script that will handle this:
+
+```bash
+./scripts/minio_init.sh --create-admin-alias
+```
+
+> [!IMPORTANT]
+> Depending on your system, you may need to specify the command used to access the MinIO client program, which this helper script uses.  Do this by using the `--mc-command` flag, followed by the appropriate command name.
+
+## Build Main Stack Docker Images
 
 Now to building our custom DMOD Docker images.  First, one for Python dependencies:
 
@@ -154,8 +182,26 @@ Next, images for our `main` Docker stack, which includes job worker images.
 ./scripts/control_stack.sh main build
 ```
 
-# TODO: Deploy main stack
+## Deploy main stack
 
-# TODO: Deploy GUI stack
+```bash
+./scripts/control_stack.sh main start
+```
+
+> [!NOTE]
+> You can use the command `docker service ls` to monitor if/when your services have started.
 
 
+## Build GUI Stack Imaged
+
+```bash
+# Note that it is important that 'py-sources' stack images were built/rebuilt relatively recently
+
+./scripts/control_stack.sh nwm_gui build
+```
+
+## Deploy GUI stack
+
+```bash
+./scripts/control_stack.sh nwm_gui start
+```
