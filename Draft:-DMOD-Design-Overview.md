@@ -81,14 +81,21 @@ DMOD employs a microservices architecture to deploy several specialized internal
 * scheduler-service
 * data-service
 * partitioner-service
-* subset-service
-* evaluation-service
+* evaluation-service (incomplete)
+* subset-service (deprecated, may be revisited)
+* monitor-service (deprecated, may be revisited)
 
 The details of the service applications are [discussed below](#service-applications).
 
 These services exist to support running DMOD *jobs*:  requested executions of generally larger, generally model-related operations, such as a run of Nextgen (future plans include other types of jobs, such as those for pre-processing input data).  Within DMOD application services, job objects are used to represent details of the activity within the system. A job receives an allocation of reserved compute resources - at present, CPU and memory - on which it will be executed.  Before resources are allocated, a job possesses an *allocation paradigm* property indicating which of several supported patterns should be used for allocation (e.g., round robin, single node). Each job maintains *status* properties to represent what step it is in within the large DMOD *workflow* for that job type.  (e.g., resources are allocated, execution has started, execution has failed, etc.).
 
 The various DMOD services watch for jobs reaching status values for which the service is responsible, apply appropriate operations to jobs of such status values, and transition jobs to the next workflow status once those operations are completed.  For example, the scheduler-service waits for jobs that reach the *awaiting scheduling* status.  The service then starts the workers for such jobs to begin execution, after which it moves the jobs to the running status.
+
+> [!NOTE]  
+> The subset service and monitor service are both currently deprecated and do not start with the _main_ DMOD Docker stack.  They are not necessary for operation at this time.
+
+> [!NOTE] 
+> The evaluation service is currently still being developed and does not start with the rest of the _main_ Docker stack.  Currently the evaluation service application must be run manually. 
 
 ## Handling Data
 
@@ -101,6 +108,8 @@ The Data service is the primary manager of datasets.  It provides creation, muta
 The Request service works as an entry point for external interaction and a proxy for communication.  It receives incoming messages, requesting information or the triggering of activity, from external clients, like a GUI service or a command line client program.  For each received request, it processes whether it is sufficiently authorized, routes the request to the appropriate service for fulfilling such requests, and relays response from the fulfilling service back to the requesting entity. 
 
 The Scheduler service handles the scheduling and launching of jobs. It checks for the availability of resources, inspects job priority to determine which job should be scheduled in times of resource scarcity, assigns resource allocations, and kicks off the execution of job workers.
+
+The Partitioner service is exclusively responsible for creating NextGen framework partition configuration when necessary for requested jobs.
 
 ### Service Packages and Python Code
 
