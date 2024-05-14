@@ -55,8 +55,20 @@ In the **main** DMOD stack (`docker/main/`), the services configured directly co
 * **scheduler-service**
 * **data-service**
 * **partitioner-service**
-* **subset-service**
-* **evaluation-service**
+* **myredis** (internal Redis instance; dependency for other services)
+
+> [!Note] 
+> The `docker/main/` directory also includes subdirectories for currently deprecated, not-in-use services 
+> 
+> * **monitor-service**
+> * **subset-service**
+
+> [!Important] 
+> The `docker/main/` directory also includes subdirectories for other images that do not correspond to stack services but placed there so that the images are built at the same time as the _main_ service images:
+> 
+> * **base** - a base image for some of the other images built in the _main_ stack
+> * **nwm** - an image for running pre-NextGen NWM model jobs
+> * **s3fs-volume-helper** - an image required by DMOD services for mounting data in a DMOD-internal object store service into model job worker containers
 
 #### Dynamic Job-Specific Stacks
 
