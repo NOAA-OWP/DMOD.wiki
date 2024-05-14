@@ -124,23 +124,25 @@ As [discussed as part of Infrastructure overview](#the-main-stack), several Dock
 > [!NOTE] 
 > The evaluation service is currently still being developed and does not start with the rest of the _main_ Docker stack.  Currently the evaluation service application must be run manually. 
 
-### Data Service
+### Service Descriptions
+
+#### Data Service
 
 The Data service is the primary manager of datasets.  It provides creation, mutation, metadata querying, access, and deletion functionality.  For datasets stored within the object_store stack (the primary mechanism at present), it also initializes and associates specialized Docker storage drivers with job worker service containers to provide access to the backing storage location and contents of the dataset.  In the future, it will also be able to retrieve external data from known sources and perform preprocessing to derive datasets with alternative domains (e.g., different format or time range).
 
-# Request Service
+#### Request Service
 
 The Request service works as an entry point for external interaction and a proxy for communication.  It receives incoming messages, requesting information or the triggering of activity, from external clients, like a GUI service or a command line client program.  For each received request, it processes whether it is sufficiently authorized, routes the request to the appropriate service for fulfilling such requests, and relays response from the fulfilling service back to the requesting entity. 
 
-# Scheduler Service
+#### Scheduler Service
 
 The Scheduler service handles the scheduling and launching of jobs. It checks for the availability of resources, inspects job priority to determine which job should be scheduled in times of resource scarcity, assigns resource allocations, and kicks off the execution of job workers.
 
-# Partitioner Service
+#### Partitioner Service
 
 The Partitioner service is exclusively responsible for creating NextGen framework partition configuration when necessary for requested jobs.
 
-# Evaluation Service (incomplete)
+#### Evaluation Service (incomplete)
 
 Once finished, the evaluation service will facilitate additional tasks after the execution of a NextGen (and potentially other) model job that provide metrics describing the performance of model executions.
 
