@@ -89,7 +89,7 @@ A specialized script exists at `scripts/control-stack.sh` to facilitate working 
 
 # Services/Execution Design Aspects
 
-DMOD employs a microservices architecture to deploy several specialized internal applications essential to its operation.  These are analogous to and running within the Docker Swarm services of the **main** stack [discussed as part of Infrastructure overview](#the-main-stack).
+DMOD employs a services architecture that deploys several specialized internal applications essential to its operation.  These are analogous to and running within the Docker Swarm services of the **main** stack [discussed as part of Infrastructure overview](#the-main-stack).
 * request-service
 * scheduler-service
 * data-service
