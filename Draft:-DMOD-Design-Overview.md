@@ -89,7 +89,27 @@ A specialized script exists at `scripts/control-stack.sh` to facilitate working 
 
 # Services/Execution Design Aspects
 
-DMOD employs a services architecture that deploys several specialized internal applications essential to its operation.  These are analogous to and running within the Docker Swarm services of the **main** stack [discussed as part of Infrastructure overview](#the-main-stack).
+DMOD employs a services architecture that deploys several specialized internal applications essential to its operation.  These services support and manage the execution of user-requested DMOD _jobs_ on the compute resources available within the DMOD deployment. 
+
+## DMOD Jobs
+
+The above service applications support the running of DMOD *jobs*:  requested executions of generally larger, generally model-related operations.  The main examples are a NextGen model execution job or NextGen calibration job.  Future plans include additional types of jobs, such as those for pre-processing input data.  Within DMOD application services, job objects are used to represent details of the activity within the system. 
+
+### Jobs and Compute Resources
+
+Prior to resource allocation, a job possesses an *allocation paradigm* property indicating which of several supported patterns should be used for allocation (e.g., balanced round robin, single node, fill nodes).  Before entering a `RUNNING` state, a job receives an allocation of reserved compute resources - at present, CPU and memory - on which it will be executed.
+
+### Job Processing
+
+Each job maintains *status* properties to represent what step it is in within the DMOD *workflow* for that job type.  (e.g., resources are allocated, execution has started, execution has failed, etc.).  Each of the various DMOD services watches for jobs reaching status values for which that service is responsible, applies appropriate operations to jobs of such status values, and transitions jobs to the next workflow status once those operations are completed.  For example, the scheduler-service waits for jobs that reach the *awaiting scheduling* status.  The service then starts the workers for such jobs to begin execution, after which it moves the jobs to the running status.
+
+## Handling Data
+
+The underlying operations represented by jobs require input data and produce output data.  The data is not arbitrary; this is obvious to a human but something that must be deliberately declared and defined in software.  DMOD accomplishes this by creating and managing DMOD *datasets*.  A dataset encapsulates the location for some backing data (or to which some data may be stored) and certain important pieces of metadata.  In particular, it includes a *data domain* property that formally describes the format and constraints of the dataset.  These constraints include details of key indices such as time ranges or catchment id sets covered by the dataset.  When combined with a collection of formally defined DMOD *data requirements* contained as a property of a job, it supplies a means for determining if a dataset is required by and/or useful to a job, and whether a job has access to sufficient datasets to provide it with all necessary data. This approach extends to all data involved with jobs, including hydrofabric and configuration files.  That way, hydrofabric and configuration files can be both marked as required by a job and made accessible to a job, using the same mechanisms employed when dealing with any other type of data.
+
+## Service Applications
+
+As [discussed as part of Infrastructure overview](#the-main-stack), several Docker Swarm services are started within the **main** DMOD stack to execute analogous DMOD service applications:
 * request-service
 * scheduler-service
 * data-service
@@ -98,31 +118,31 @@ DMOD employs a services architecture that deploys several specialized internal a
 * subset-service (deprecated, may be revisited)
 * monitor-service (deprecated, may be revisited)
 
-The details of the service applications are [discussed below](#service-applications).
-
-These services exist to support running DMOD *jobs*:  requested executions of generally larger, generally model-related operations, such as a run of Nextgen (future plans include other types of jobs, such as those for pre-processing input data).  Within DMOD application services, job objects are used to represent details of the activity within the system. A job receives an allocation of reserved compute resources - at present, CPU and memory - on which it will be executed.  Before resources are allocated, a job possesses an *allocation paradigm* property indicating which of several supported patterns should be used for allocation (e.g., round robin, single node). Each job maintains *status* properties to represent what step it is in within the large DMOD *workflow* for that job type.  (e.g., resources are allocated, execution has started, execution has failed, etc.).
-
-The various DMOD services watch for jobs reaching status values for which the service is responsible, apply appropriate operations to jobs of such status values, and transition jobs to the next workflow status once those operations are completed.  For example, the scheduler-service waits for jobs that reach the *awaiting scheduling* status.  The service then starts the workers for such jobs to begin execution, after which it moves the jobs to the running status.
-
 > [!NOTE]  
 > The subset service and monitor service are both currently deprecated and do not start with the _main_ DMOD Docker stack.  They are not necessary for operation at this time.
 
 > [!NOTE] 
 > The evaluation service is currently still being developed and does not start with the rest of the _main_ Docker stack.  Currently the evaluation service application must be run manually. 
 
-## Handling Data
-
-The underlying operations represented by jobs require input data and produce output data.  The data is not arbitrary; this is obvious to a human but something that must be deliberately declared and defined in software.  DMOD accomplishes this by creating and managing DMOD *datasets*.  A dataset encapsulates the location for some backing data (or to which some data may be stored) and certain important pieces of metadata.  In particular, it includes a *data domain* property that formally describes the format and constraints of the dataset.  These constraints include details of key indices such as time ranges or catchment id sets covered by the dataset.  When combined with a collection of formally defined DMOD *data requirements* contained as a property of a job, it supplies a means for determining if a dataset is required by and/or useful to a job, and whether a job has access to sufficient datasets to provide it with all necessary data. This approach extends to all data involved with jobs, including hydrofabric and configuration files.  That way, hydrofabric and configuration files can be both marked as required by a job and made accessible to a job, using the same mechanisms employed when dealing with any other type of data.
-
-## Service Applications
+### Data Service
 
 The Data service is the primary manager of datasets.  It provides creation, mutation, metadata querying, access, and deletion functionality.  For datasets stored within the object_store stack (the primary mechanism at present), it also initializes and associates specialized Docker storage drivers with job worker service containers to provide access to the backing storage location and contents of the dataset.  In the future, it will also be able to retrieve external data from known sources and perform preprocessing to derive datasets with alternative domains (e.g., different format or time range).
 
+# Request Service
+
 The Request service works as an entry point for external interaction and a proxy for communication.  It receives incoming messages, requesting information or the triggering of activity, from external clients, like a GUI service or a command line client program.  For each received request, it processes whether it is sufficiently authorized, routes the request to the appropriate service for fulfilling such requests, and relays response from the fulfilling service back to the requesting entity. 
+
+# Scheduler Service
 
 The Scheduler service handles the scheduling and launching of jobs. It checks for the availability of resources, inspects job priority to determine which job should be scheduled in times of resource scarcity, assigns resource allocations, and kicks off the execution of job workers.
 
+# Partitioner Service
+
 The Partitioner service is exclusively responsible for creating NextGen framework partition configuration when necessary for requested jobs.
+
+# Evaluation Service (incomplete)
+
+Once finished, the evaluation service will facilitate additional tasks after the execution of a NextGen (and potentially other) model job that provide metrics describing the performance of model executions.
 
 ### Service Packages and Python Code
 
