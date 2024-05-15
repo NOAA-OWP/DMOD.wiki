@@ -55,12 +55,12 @@ In the **main** DMOD stack (`docker/main/`), the services configured directly co
 * **scheduler-service**
 * **data-service**
 * **partitioner-service**
+> * **monitor-service**
 * **myredis** (internal Redis instance; dependency for other services)
 
 > [!Note] 
 > The `docker/main/` directory also includes subdirectories for currently deprecated, not-in-use services 
 > 
-> * **monitor-service**
 > * **subset-service**
 
 > [!Important] 
@@ -114,12 +114,12 @@ As [discussed as part of Infrastructure overview](#the-main-stack), several Dock
 * scheduler-service
 * data-service
 * partitioner-service
+* monitor-service
 * evaluation-service (incomplete)
 * subset-service (deprecated, may be revisited)
-* monitor-service (deprecated, may be revisited)
 
 > [!NOTE]  
-> The subset service and monitor service are both currently deprecated and do not start with the _main_ DMOD Docker stack.  They are not necessary for operation at this time.
+> The subset service is currently deprecated and does not start with the _main_ DMOD Docker stack.  It is not necessary for operation at this time.
 
 > [!NOTE] 
 > The evaluation service is currently still being developed and does not start with the rest of the _main_ Docker stack.  Currently the evaluation service application must be run manually. 
