@@ -18,8 +18,13 @@ Once Docker is installed, initialize a Docker Swarm:
 docker swarm init
 ```
 
+> [!IMPORTANT]
+> Though these instructions are for a single-node deployment, it may be necessary in some circumstances to also open certain ports used by Docker Swarm on the host node's firewall.  These _are required_ to upgrade to a multi-node deployment.
+>
+> The ports in question are 2377/tcp, 4789/udp, 7946/tcp, and 7946/udp.  See [Docker Swarm's Getting Started](https://docs.docker.com/engine/swarm/swarm-tutorial/#open-protocols-and-ports-between-the-hosts) documentation for more details.
+
 > [!NOTE]
-> Systems with multiple network addresses will need to specify the address on which to advertise by appending `--advertise-addr <net_addr>` to the command above.
+> Systems with multiple network addresses will need to specify the address on which to advertise by appending `--advertise-addr <net_addr>` to the command above.  
 
 Also, after Docker is installed, install a required custom Docker plugin: [deployx](https://github.com/aaraney/deployx).  That repo provides its own instructions, but it will likely look something like this:
 
